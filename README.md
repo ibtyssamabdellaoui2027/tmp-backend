@@ -1,15 +1,17 @@
-# Teacher Management Platform (TMP) - API REST v1
+# Teacher Management Platform (TMP) - API REST & Prisma
 
-Backend Node.js et Express exposant une API REST pour la gestion des enseignants, des matieres et des messages.
+Backend Node.js et Express exposant une API REST couplee a Prisma ORM pour la gestion des enseignants, des matieres et des messages.
 
 ## Progression par seance
 
-- **Seance 9 — Initialisation Node.js et npm** : Creation du projet `tmp-backend`, configuration des ES Modules (`type: module`), externalisation de la configuration (`src/config/`) et mise en place du journal d'execution (`src/utils/Logger.js`).
-- **Seance 10 — Serveur Express et routage** : Mise en place du serveur HTTP Express (`src/app.js`), definition des premieres routes et structuration en couches (`models/`, `services/`, `data/`).
-- **Seance 11 — API REST TMP v1 et tests Postman** : Implementation complete du CRUD REST (`GET`, `POST`, `PUT`, `DELETE`) avec codes de reponse HTTP (`200`, `201`, `204`, `400`, `404`), validation des donnees, separation des routeurs (`teacherRoutes.js`, `subjectRoutes.js`, `messageRoutes.js`) et validation des endpoints via Postman.
+- **Seance 9 — Initialisation Node.js et npm** : Creation du projet `tmp-backend`, configuration des ES Modules (`type: module`), externalisation de la configuration (`src/config/`) et journal d'execution (`src/utils/Logger.js`).
+- **Seance 10 — Serveur Express et routage** : Mise en place du serveur HTTP Express (`src/app.js`), definition des routes et structuration en couches (`models/`, `services/`, `data/`).
+- **Seance 11 — API REST TMP v1 et tests Postman** : Implementation complete du CRUD REST (`GET`, `POST`, `PUT`, `DELETE`) avec codes HTTP (`200`, `201`, `204`, `400`, `404`), validation des donnees, separation des routeurs et tests Postman.
+- **Seance 12 — Bases de donnees relationnelles et Prisma** : Installation et initialisation de Prisma sur la branche `feature/prisma-init`, modelisation du schema complet (`Teacher`, `Subject`, `Message` avec relation `@relation` et horodatage), execution de la migration initiale `init` et generation du client Prisma.
 
 ## Structure du projet
 
+- `prisma/` : Schema Prisma (`schema.prisma`) et historique des migrations
 - `src/config/` : Configuration du serveur et du port
 - `src/data/` : Jeu de donnees initial
 - `src/models/` : Modeles de donnees
@@ -22,14 +24,7 @@ Backend Node.js et Express exposant une API REST pour la gestion des enseignants
 
 ```bash
 npm install
+npx prisma generate
+npx prisma migrate dev
 npm start
 ```
-
-Le serveur demarre sur `http://localhost:3000`.
-
-## Endpoints disponibles
-
-- `GET /` et `GET /status` : Verification de l'etat du serveur
-- `GET /teachers`, `GET /teachers/:id`, `POST /teachers`, `PUT /teachers/:id`, `DELETE /teachers/:id` : Gestion complete des enseignants
-- `GET /subjects`, `POST /subjects` : Consultation et ajout de matieres
-- `GET /messages`, `POST /messages` : Consultation et ajout de messages
