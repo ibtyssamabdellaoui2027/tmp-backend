@@ -1,1 +1,28 @@
-import { Router } from "express"; const router = Router(); let messages = [{ id: 1, auteur: "Admin", texte: "Réunion pédagogique à 14h." }, { id: 2, auteur: "Scolarité", texte: "Notes EI à saisir avant vendredi." }]; router.get("/", (req, res) => res.status(200).json(messages)); router.post("/", (req, res) => { if (!req.body?.auteur?.trim() || !req.body?.texte?.trim()) return res.status(400).json({ error: "Auteur et texte obligatoires." }); const created = { id: messages.length + 1, auteur: req.body.auteur.trim(), texte: req.body.texte.trim() }; messages.push(created); res.status(201).json(created); }); export default router;
+import { Router } from "express";
+import { MessageRepository } from "../repositories/MessageRepository.js";
+
+const router = Router();
+const messageRepo = new MessageRepository();
+
+router.get("/", async (req, res) => {
+  try {
+    res.status(200).json(await messageRepo.findAll());
+  } catch (error) {
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+router.post("/", async (req, res) => {
+  try {
+    const { title, content } = req.body;
+    if (!title?.trim() || !content?.trim()) {
+      return res.status(400).json({ error: "title et content sont obligatoires." });
+    }
+    const created = await messageRepo.create({ title: title.trim(), content: content.trim() });
+    res.status(201).json(created);
+  } catch (error) {
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+export default router;

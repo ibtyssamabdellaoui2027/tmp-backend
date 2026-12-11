@@ -1,1 +1,55 @@
-import { Teacher } from "../models/Teacher.js"; export class TeacherService { constructor(teachers = []) { this.teachers = [...teachers]; this.nextId = this.teachers.reduce((max, t) => Math.max(max, t.id), 0) + 1; } findAll() { return [...this.teachers]; } findById(id) { return this.teachers.find((t) => t.id === id) ?? null; } create({ nom, prenom, email, bureau, telephone }) { if (!nom?.trim() || !prenom?.trim() || !email?.trim()) { throw new Error("Les champs nom, prenom et email sont obligatoires."); } const teacher = new Teacher(this.nextId++, nom.trim(), prenom.trim(), email.trim(), bureau, telephone); this.teachers = [...this.teachers, teacher]; return teacher; } update(id, updates) { const index = this.teachers.findIndex((t) => t.id === id); if (index === -1) return null; this.teachers[index] = { ...this.teachers[index], ...updates, id }; return this.teachers[index]; } delete(id) { const before = this.teachers.length; this.teachers = this.teachers.filter((t) => t.id !== id); return this.teachers.length < before; } }
+import { TeacherRepository } from "../repositories/TeacherRepository.js";
+
+export class TeacherService {
+  constructor() {
+    this.repository = new TeacherRepository();
+  }
+
+  async getAllTeachers(filters) {
+    const allowedSort = ["id", "nom", "prenom", "email", "bureau"];
+    const sort = allowedSort.includes(filters?.sort) ? filters.sort : "id";
+    return this.repository.findAll({ bureau: filters?.bureau, sort });
+  }
+
+  async getTeacherById(id) {
+    const teacher = await this.repository.findById(id);
+    if (!teacher) {
+      const err = new Error("Teacher Not Found");
+      err.status = 404;
+      throw err;
+    }
+    return teacher;
+  }
+
+  async createTeacher({ nom, prenom, email, bureau, telephone }) {
+    if (!nom?.trim() || !prenom?.trim() || !email?.trim()) {
+      const err = new Error("Les champs nom, prenom et email sont obligatoires.");
+      err.status = 400;
+      throw err;
+    }
+    const existing = await this.repository.findByEmail(email.trim());
+    if (existing) {
+      const err = new Error("Cet email est deja utilise.");
+      err.status = 400;
+      throw err;
+    }
+    return this.repository.create({
+      nom: nom.trim(),
+      prenom: prenom.trim(),
+      email: email.trim(),
+      bureau: bureau?.trim() || null,
+      telephone: telephone?.trim() || null
+    });
+  }
+
+  async updateTeacher(id, updates) {
+    await this.getTeacherById(id);
+    const { id: _ignored, createdAt, updatedAt, subjects, ...safeUpdates } = updates;
+    return this.repository.update(id, safeUpdates);
+  }
+
+  async deleteTeacher(id) {
+    await this.getTeacherById(id);
+    return this.repository.delete(id);
+  }
+}
