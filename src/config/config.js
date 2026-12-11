@@ -1,0 +1,1 @@
+export const config = { appName: "TMP Backend API", version: "1.0.0", port: 3000, environment: "development" };

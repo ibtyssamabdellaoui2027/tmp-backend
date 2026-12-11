@@ -1,0 +1,1 @@
+import { Teacher } from "../models/Teacher.js"; export const initialTeachers = [ new Teacher(1, "Dupont", "Jean", "jean@tmp.fr", "B105", "0611223344"), new Teacher(2, "Martin", "Claire", "claire@tmp.fr", "B204", "0622334455"), new Teacher(3, "Bernard", "Lucas", "lucas@tmp.fr", "B105", null), new Teacher(4, "Durand", "Marie", "marie@tmp.fr", "A203", "0644556677") ];
