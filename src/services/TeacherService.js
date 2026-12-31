@@ -1,4 +1,5 @@
 import { TeacherRepository } from "../repositories/TeacherRepository.js";
+import { httpError } from "../utils/httpErrors.js";
 
 export class TeacherService {
   constructor() {
@@ -21,7 +22,7 @@ export class TeacherService {
     return teacher;
   }
 
-  async createTeacher({ nom, prenom, email, bureau, telephone }) {
+  async createTeacher({ nom, prenom, email, bureau, telephone } = {}) {
     if (!nom?.trim() || !prenom?.trim() || !email?.trim()) {
       const err = new Error("Les champs nom, prenom et email sont obligatoires.");
       err.status = 400;
@@ -42,10 +43,26 @@ export class TeacherService {
     });
   }
 
-  async updateTeacher(id, updates) {
+  async updateTeacher(id, updates = {}) {
     await this.getTeacherById(id);
-    const { id: _ignored, createdAt, updatedAt, subjects, ...safeUpdates } = updates;
-    return this.repository.update(id, safeUpdates);
+    const data = {};
+
+    // Champs obligatoires : modifiables, mais jamais vides
+    for (const field of ["nom", "prenom", "email"]) {
+      if (updates[field] === undefined) continue;
+      if (typeof updates[field] !== "string" || !updates[field].trim()) {
+        throw httpError(400, `Le champ ${field} ne peut pas être vide.`);
+      }
+      data[field] = updates[field].trim();
+    }
+
+    // Champs facultatifs : une valeur vide devient null
+    for (const field of ["bureau", "telephone"]) {
+      if (updates[field] === undefined) continue;
+      data[field] = String(updates[field] ?? "").trim() || null;
+    }
+
+    return this.repository.update(id, data);
   }
 
   async deleteTeacher(id) {

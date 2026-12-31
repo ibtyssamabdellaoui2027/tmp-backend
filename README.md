@@ -34,9 +34,12 @@ tmp-backend/
 
 ```bash
 npm install
+cp .env.example .env
 npx prisma generate
 npx prisma migrate dev
 npm start
 ```
+
+La collection Postman est dans `postman/TMP-API.postman_collection.json`.
 
 Le serveur demarre sur `http://localhost:3000`.
