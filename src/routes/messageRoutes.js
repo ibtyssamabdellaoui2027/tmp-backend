@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { messageRepository as messageRepo } from "../repositories/index.js";
+import { authorize } from "../middlewares/auth.js";
+import { validateMessage } from "../validators/messageValidator.js";
 import { httpError, parseId, sendError } from "../utils/httpErrors.js";
 
 const router = Router();
@@ -12,7 +14,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", authorize("ADMIN"), validateMessage, async (req, res) => {
   try {
     const { title, content } = req.body ?? {};
     if (!title?.trim() || !content?.trim()) {
@@ -35,7 +37,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authorize("ADMIN"), async (req, res) => {
   try {
     await messageRepo.delete(parseId(req.params.id));
     res.status(204).send();

@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { TeacherService } from "../services/TeacherService.js";
+import { authorize } from "../middlewares/auth.js";
+import { validateTeacher, validateTeacherUpdate } from "../validators/teacherValidator.js";
 import { parseId, sendError } from "../utils/httpErrors.js";
 
 const router = Router();
@@ -23,7 +25,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", authorize("ADMIN"), validateTeacher, async (req, res) => {
   try {
     const created = await teacherService.createTeacher(req.body);
     res.status(201).json(created);
@@ -32,7 +34,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", authorize("ADMIN"), validateTeacherUpdate, async (req, res) => {
   try {
     const updated = await teacherService.updateTeacher(parseId(req.params.id), req.body);
     res.status(200).json(updated);
@@ -41,7 +43,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authorize("ADMIN"), async (req, res) => {
   try {
     await teacherService.deleteTeacher(parseId(req.params.id));
     res.status(204).send();

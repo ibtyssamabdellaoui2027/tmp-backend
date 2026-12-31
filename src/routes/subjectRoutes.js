@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { subjectRepository as subjectRepo } from "../repositories/index.js";
+import { authorize } from "../middlewares/auth.js";
 import { httpError, parseId, sendError } from "../utils/httpErrors.js";
 
 const router = Router();
@@ -12,16 +13,19 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", authorize("ADMIN"), async (req, res) => {
   try {
     const { code, title, description, hours, teacherId } = req.body ?? {};
-    if (!code?.trim() || !title?.trim() || !hours || !teacherId) {
-      return res.status(400).json({ error: "code, title, hours et teacherId sont obligatoires." });
+    if (typeof code !== "string" || !code.trim() || typeof title !== "string" || !title.trim()) {
+      throw httpError(400, "code et title sont obligatoires.");
+    }
+    if (!Number.isInteger(Number(hours)) || Number(hours) <= 0) {
+      throw httpError(400, "hours doit être un entier positif.");
     }
     const created = await subjectRepo.create({
       code: code.trim(),
       title: title.trim(),
-      description: description?.trim() || null,
+      description: String(description ?? "").trim() || null,
       hours: Number(hours),
       teacherId: parseId(teacherId)
     });
@@ -41,7 +45,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", authorize("ADMIN"), async (req, res) => {
   try {
     const id = parseId(req.params.id);
     const { code, title, description, hours, teacherId } = req.body ?? {};
@@ -64,7 +68,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authorize("ADMIN"), async (req, res) => {
   try {
     await subjectRepo.delete(parseId(req.params.id));
     res.status(204).send();

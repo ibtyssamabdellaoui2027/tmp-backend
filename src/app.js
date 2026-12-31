@@ -4,6 +4,7 @@ import { config } from "./config/config.js";
 import { connectMongo } from "./config/database.js";
 import { useMongo } from "./repositories/index.js";
 import { Logger } from "./utils/Logger.js";
+import { authenticate } from "./middlewares/auth.js";
 import authRoutes from "./auth/authRoutes.js";
 import teacherRoutes from "./routes/teacherRoutes.js";
 import subjectRoutes from "./routes/subjectRoutes.js";
@@ -20,9 +21,9 @@ app.get("/", (req, res) => res.status(200).json({ message: "Bienvenue sur TMP AP
 app.get("/status", (req, res) => res.status(200).json({ status: "UP" }));
 
 app.use("/auth", authRoutes);
-app.use("/teachers", teacherRoutes);
-app.use("/subjects", subjectRoutes);
-app.use("/messages", messageRoutes);
+app.use("/teachers", authenticate, teacherRoutes);
+app.use("/subjects", authenticate, subjectRoutes);
+app.use("/messages", authenticate, messageRoutes);
 
 if (useMongo) await connectMongo();
 

@@ -56,6 +56,13 @@ export class TeacherService {
       data[field] = updates[field].trim();
     }
 
+    if (data.email) {
+      const owner = await this.repository.findByEmail(data.email);
+      if (owner && String(owner.id) !== String(id)) {
+        throw httpError(400, "Cet email est deja utilise.");
+      }
+    }
+
     // Champs facultatifs : une valeur vide devient null
     for (const field of ["bureau", "telephone"]) {
       if (updates[field] === undefined) continue;
