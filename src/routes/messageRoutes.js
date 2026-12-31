@@ -1,9 +1,8 @@
 import { Router } from "express";
-import { MessageRepository } from "../repositories/MessageRepository.js";
+import { messageRepository as messageRepo } from "../repositories/index.js";
 import { httpError, parseId, sendError } from "../utils/httpErrors.js";
 
 const router = Router();
-const messageRepo = new MessageRepository();
 
 router.get("/", async (req, res) => {
   try {

@@ -1,9 +1,9 @@
-import { TeacherRepository } from "../repositories/TeacherRepository.js";
+import { teacherRepository } from "../repositories/index.js";
 import { httpError } from "../utils/httpErrors.js";
 
 export class TeacherService {
   constructor() {
-    this.repository = new TeacherRepository();
+    this.repository = teacherRepository;
   }
 
   async getAllTeachers(filters) {

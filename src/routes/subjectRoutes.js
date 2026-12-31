@@ -1,9 +1,8 @@
 import { Router } from "express";
-import { SubjectRepository } from "../repositories/SubjectRepository.js";
+import { subjectRepository as subjectRepo } from "../repositories/index.js";
 import { httpError, parseId, sendError } from "../utils/httpErrors.js";
 
 const router = Router();
-const subjectRepo = new SubjectRepository();
 
 router.get("/", async (req, res) => {
   try {
@@ -24,7 +23,7 @@ router.post("/", async (req, res) => {
       title: title.trim(),
       description: description?.trim() || null,
       hours: Number(hours),
-      teacherId: Number(teacherId)
+      teacherId: parseId(teacherId)
     });
     res.status(201).json(created);
   } catch (error) {
