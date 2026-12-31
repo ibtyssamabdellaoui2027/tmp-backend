@@ -14,6 +14,7 @@ Backend Node.js et Express exposant une API REST couplee a Prisma ORM pour la ge
 - **Seance 17 — Mongoose** : modeles et repositories MongoDB. La variable `DB_PROVIDER` choisit la base (`prisma` ou `mongo`).
 - **Seance 18 — CORS et authentification** : CORS limite au frontend, route `POST /auth/login`, configuration dans `.env`.
 - **Seance 19 — JWT** : token de 15 minutes, middlewares `authenticate` et `authorize`, roles `ADMIN` et `USER`, validation avec express-validator.
+- **Seance 20 — React** : frontend Vite dans `tmp-frontend/` (Header, Footer, Navigation, TeacherList, TeacherCard, Dashboard).
 
 ## Architecture du projet
 
@@ -34,6 +35,7 @@ tmp-backend/
 │   ├── services/         # Logique metier et validations
 │   ├── utils/            # Middleware de journalisation (Logger)
 │   └── app.js            # Point d'entree Express
+├── tmp-frontend/         # Interface React (Vite)
 └── package.json
 ```
 
@@ -69,3 +71,13 @@ mongosh mongo/seed.mongodb.js
 Puis mettre `DB_PROVIDER=mongo` dans `.env` et relancer `npm start`.
 
 Le serveur demarre sur `http://localhost:3000`.
+
+## Demarrer le frontend
+
+```bash
+cd tmp-frontend
+npm install
+npm run dev
+```
+
+Application disponible sur `http://localhost:5173`.
